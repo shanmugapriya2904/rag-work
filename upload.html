@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Docs Bot - Upload</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <nav>
+      <span class="nav-logo">API_DOCS</span>
+      <span class="nav-badge">EL-37</span>
+      <div class="nav-links">
+        <a class="nav-link" data-page="home" href="home.html">Home</a>
+        <a class="nav-link" data-page="chat" href="chat.html">Chat</a>
+        <a class="nav-link" data-page="upload" href="upload.html">Upload Docs</a>
+        <a class="nav-link" data-page="apis" href="apis.html">API Selection</a>
+        <a class="nav-link" data-page="settings" href="settings.html">Settings</a>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <h1 class="page-title">Upload API Documentation</h1>
+      <p class="page-subtitle">Upload files to build retrieval context for chat responses.</p>
+
+      <div class="drop-zone" id="drop-zone">
+        <div style="font-size:40px;margin-bottom:12px;">📁</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:6px;">Drop files here or click to browse</div>
+        <div style="font-size:12px;color:var(--text2);">Max file size: 10MB per file</div>
+        <div class="format-tags">
+          <span class="format-tag">PDF</span>
+          <span class="format-tag">TXT</span>
+          <span class="format-tag">MD</span>
+          <span class="format-tag">HTML</span>
+          <span class="format-tag">JSON</span>
+        </div>
+      </div>
+
+      <input type="file" id="file-input" multiple accept=".pdf,.txt,.md,.html,.json" style="display:none;" />
+      <div class="file-list" id="file-list"></div>
+      <button class="btn-primary" id="upload-btn" style="margin-top:20px;width:100%;">Index Documents</button>
+    </main>
+
+    <script src="static/app.js"></script>
+    <script>
+      activeNav("upload");
+      const stagedFiles = [];
+      const stagedRows = new Map();
+
+      function addListItem(name, size, status) {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.innerHTML = `
+          <div>📄</div>
+          <div class="file-name">${name}</div>
+          <div class="file-size">${size}</div>
+          <div class="file-status">${status}</div>`;
+        document.getElementById("file-list").appendChild(row);
+        stagedRows.set(name, row);
+      }
+
+      function readableSize(bytes) {
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+        return Math.max(1, Math.round(bytes / 1024)) + " KB";
+      }
+
+      function stage(files) {
+        Array.from(files).forEach((f) => {
+          stagedFiles.push(f);
+          addListItem(f.name, readableSize(f.size), "Pending");
+        });
+      }
+
+      const dropZone = document.getElementById("drop-zone");
+      dropZone.addEventListener("click", () => document.getElementById("file-input").click());
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+        stage(e.dataTransfer.files);
+      });
+      document.getElementById("file-input").addEventListener("change", (e) => stage(e.target.files));
+
+      document.getElementById("upload-btn").addEventListener("click", async () => {
+        if (!stagedFiles.length) return;
+        const form = new FormData();
+        stagedFiles.forEach((f) => form.append("files", f));
+        form.append("api_name", getCurrentApi());
+
+        const btn = document.getElementById("upload-btn");
+        btn.disabled = true;
+        btn.textContent = "Uploading...";
+        stagedRows.forEach((row) => {
+          const statusEl = row.querySelector(".file-status");
+          statusEl.textContent = "Uploading";
+        });
+        try {
+          const resp = await fetch(`${BACKEND_BASE}/api/upload`, { method: "POST", body: form });
+          if (!resp.ok) throw new Error(await resp.text());
+          const data = await resp.json();
+          const indexedSet = new Set((data.indexed_file_names || []).map((n) => String(n)));
+          stagedRows.forEach((row, fileName) => {
+            const statusEl = row.querySelector(".file-status");
+            statusEl.textContent = indexedSet.has(fileName) ? "Indexed" : "Skipped";
+          });
+          btn.textContent = `Indexed ${data.indexed_files}/${stagedFiles.length} file(s)`;
+        } catch (err) {
+          btn.textContent = "Upload Failed";
+          alert(err.message);
+          stagedRows.forEach((row) => {
+            const statusEl = row.querySelector(".file-status");
+            statusEl.textContent = "Failed";
+          });
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

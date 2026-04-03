@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Docs Bot - Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <nav>
+      <span class="nav-logo">API_DOCS</span>
+      <span class="nav-badge">EL-37</span>
+      <div class="nav-links">
+        <a class="nav-link" data-page="home" href="home.html">Home</a>
+        <a class="nav-link" data-page="chat" href="chat.html">Chat</a>
+        <a class="nav-link" data-page="upload" href="upload.html">Upload Docs</a>
+        <a class="nav-link" data-page="apis" href="apis.html">API Selection</a>
+        <a class="nav-link" data-page="settings" href="settings.html">Settings</a>
+      </div>
+    </nav>
+
+    <main class="home-hero">
+      <div class="home-grid-bg"></div>
+      <div class="home-glow"></div>
+      <div class="home-badge">AI-Powered • RAG • Developer Tool</div>
+      <h1 class="home-title">AI Documentation<br /><span>Helper Bot</span></h1>
+      <p class="home-subtitle">
+        Index any API documentation and get instant code examples, integration guides, and how-to
+        answers.
+      </p>
+      <div class="home-cta">
+        <a href="chat.html"><button class="btn-primary">Start Chat</button></a>
+        <a href="upload.html"><button class="btn-secondary">Upload Docs</button></a>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-title">Instant Answers</div>
+          <div class="feature-desc">Ask how-to questions and get contextual responses quickly.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">Code Examples</div>
+          <div class="feature-desc">Get practical snippets in your selected programming language.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">Multi-API Support</div>
+          <div class="feature-desc">Switch between OpenAI, Stripe, AWS, and more.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">Smart Retrieval</div>
+          <div class="feature-desc">Simple ML retrieval picks relevant doc chunks for each query.</div>
+        </div>
+      </div>
+    </main>
+
+    <script src="static/app.js"></script>
+    <script>
+      activeNav("home");
+    </script>
+  </body>
+</html>

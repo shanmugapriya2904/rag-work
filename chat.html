@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Docs Bot - Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <nav>
+      <span class="nav-logo">API_DOCS</span>
+      <span class="nav-badge">EL-37</span>
+      <div class="nav-links">
+        <a class="nav-link" data-page="home" href="home.html">Home</a>
+        <a class="nav-link" data-page="chat" href="chat.html">Chat</a>
+        <a class="nav-link" data-page="upload" href="upload.html">Upload Docs</a>
+        <a class="nav-link" data-page="apis" href="apis.html">API Selection</a>
+        <a class="nav-link" data-page="settings" href="settings.html">Settings</a>
+      </div>
+    </nav>
+
+    <main class="chat-layout">
+      <aside class="chat-sidebar">
+        <div class="sidebar-section">API Context</div>
+        <div class="sidebar-api" data-api="OpenAI"><div class="sidebar-api-dot" style="background:#00d4ff"></div>OpenAI</div>
+        <div class="sidebar-api" data-api="Stripe"><div class="sidebar-api-dot" style="background:#635bff"></div>Stripe</div>
+        <div class="sidebar-api" data-api="AWS"><div class="sidebar-api-dot" style="background:#ff9900"></div>AWS SDK</div>
+        <div class="sidebar-api" data-api="GitHub"><div class="sidebar-api-dot" style="background:#e2e8f0"></div>GitHub</div>
+        <div class="sidebar-api" data-api="Twilio"><div class="sidebar-api-dot" style="background:#f22f46"></div>Twilio</div>
+        <div class="sidebar-api" data-api="Supabase"><div class="sidebar-api-dot" style="background:#10b981"></div>Supabase</div>
+      </aside>
+
+      <section class="chat-main">
+        <div class="chat-header">
+          <span style="font-size:13px;font-weight:600">API Docs Assistant</span>
+          <span class="chat-api-badge" id="active-api-badge">OpenAI</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text3);font-family:var(--mono)">local-rag-model</span>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg">
+            <div class="msg-avatar bot">AI</div>
+            <div class="msg-body">
+              <div class="msg-name">DOCS BOT</div>
+              <div class="msg-text"><p>Ask any API documentation question.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <div class="quick-prompts" id="quick-prompts"></div>
+          <div class="chat-input-row">
+            <textarea class="chat-input" id="chat-input" placeholder="Ask a question..." rows="1"></textarea>
+            <button class="send-btn" id="send-btn">➤</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="static/app.js"></script>
+    <script>
+      activeNav("chat");
+      const promptMap = {
+        OpenAI: ["How do I authenticate?", "Stream a chat completion", "Function calling example", "Handle rate limits"],
+        Stripe: ["Create a payment intent", "Handle webhooks", "Setup subscriptions", "Test with test keys"],
+        AWS: ["Upload to S3", "Create Lambda function", "DynamoDB put item", "Configure IAM roles"],
+        GitHub: ["List repo issues", "Create pull request", "Setup webhook", "Use GraphQL API"],
+        Twilio: ["Send an SMS", "Make a voice call", "Handle inbound SMS", "WhatsApp message"],
+        Supabase: ["Insert a row", "Query with filters", "Setup auth", "Realtime subscription"],
+      };
+
+      function renderPrompts(api) {
+        const root = document.getElementById("quick-prompts");
+        root.innerHTML = "";
+        (promptMap[api] || promptMap.OpenAI).forEach((p) => {
+          const span = document.createElement("span");
+          span.className = "quick-prompt";
+          span.textContent = p;
+          span.onclick = () => {
+            document.getElementById("chat-input").value = p;
+            sendMessage();
+          };
+          root.appendChild(span);
+        });
+      }
+
+      function refreshApiUi() {
+        const api = getCurrentApi();
+        const info = API_INFO[api] || API_INFO.OpenAI;
+        document.querySelectorAll(".sidebar-api").forEach((el) => {
+          el.classList.toggle("selected", el.dataset.api === api);
+        });
+        const badge = document.getElementById("active-api-badge");
+        badge.textContent = api;
+        badge.style.background = info.color + "18";
+        badge.style.border = "1px solid " + info.color + "55";
+        badge.style.color = info.color;
+        renderPrompts(api);
+      }
+
+      function appendMessage(role, content, asHtml) {
+        const ms = document.getElementById("chat-messages");
+        const div = document.createElement("div");
+        div.className = "msg";
+        const isUser = role === "user";
+        div.innerHTML = `
+          <div class="msg-avatar ${isUser ? "user" : "bot"}">${isUser ? "YOU" : "AI"}</div>
+          <div class="msg-body">
+            <div class="msg-name">${isUser ? "YOU" : "DOCS BOT"}</div>
+            <div class="msg-text">${asHtml ? content : `<p>${escapeHtml(content)}</p>`}</div>
+          </div>`;
+        ms.appendChild(div);
+        ms.scrollTop = ms.scrollHeight;
+      }
+
+      async function sendMessage() {
+        const input = document.getElementById("chat-input");
+        const query = input.value.trim();
+        if (!query) return;
+        input.value = "";
+        appendMessage("user", query, false);
+
+        try {
+          const data = await postJson("/api/chat", {
+            query,
+            api_name: getCurrentApi(),
+            language: getLang(),
+            response_format: getFormat(),
+          });
+          appendMessage("bot", formatResponse(data.answer), true);
+        } catch (err) {
+          appendMessage("bot", "Backend error: " + err.message, false);
+        }
+      }
+
+      document.getElementById("send-btn").addEventListener("click", sendMessage);
+      document.getElementById("chat-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      document.querySelectorAll(".sidebar-api").forEach((el) => {
+        el.addEventListener("click", () => {
+          setCurrentApi(el.dataset.api);
+          refreshApiUi();
+        });
+      });
+
+      refreshApiUi();
+    </script>
+  </body>
+</html>

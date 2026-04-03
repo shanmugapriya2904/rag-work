@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Docs Bot - API Selection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <nav>
+      <span class="nav-logo">API_DOCS</span>
+      <span class="nav-badge">EL-37</span>
+      <div class="nav-links">
+        <a class="nav-link" data-page="home" href="home.html">Home</a>
+        <a class="nav-link" data-page="chat" href="chat.html">Chat</a>
+        <a class="nav-link" data-page="upload" href="upload.html">Upload Docs</a>
+        <a class="nav-link" data-page="apis" href="apis.html">API Selection</a>
+        <a class="nav-link" data-page="settings" href="settings.html">Settings</a>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <h1 class="page-title">Choose API Domain</h1>
+      <p class="page-subtitle">Select the API context for responses.</p>
+      <div class="api-grid" id="api-grid">
+        <div class="api-card" data-api="OpenAI"><div class="api-name">OpenAI</div><div class="api-desc">Completions, embeddings, vision and tools.</div></div>
+        <div class="api-card" data-api="Stripe"><div class="api-name">Stripe</div><div class="api-desc">Payments, subscriptions and webhooks.</div></div>
+        <div class="api-card" data-api="AWS"><div class="api-name">AWS SDK</div><div class="api-desc">S3, Lambda, DynamoDB and services.</div></div>
+        <div class="api-card" data-api="GitHub"><div class="api-name">GitHub</div><div class="api-desc">REST, GraphQL and actions APIs.</div></div>
+        <div class="api-card" data-api="Twilio"><div class="api-name">Twilio</div><div class="api-desc">SMS, voice and communication APIs.</div></div>
+        <div class="api-card" data-api="Supabase"><div class="api-name">Supabase</div><div class="api-desc">DB, auth, storage and realtime APIs.</div></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button class="btn-primary" id="apply-api">Apply Selection</button>
+        <a href="upload.html"><button class="btn-secondary">Upload Custom Docs</button></a>
+      </div>
+    </main>
+
+    <script src="static/app.js"></script>
+    <script>
+      activeNav("apis");
+      let selected = getCurrentApi();
+      function paint() {
+        document.querySelectorAll(".api-card").forEach((card) => {
+          card.classList.toggle("selected", card.dataset.api === selected);
+        });
+      }
+      document.querySelectorAll(".api-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selected = card.dataset.api;
+          paint();
+        });
+      });
+      document.getElementById("apply-api").addEventListener("click", () => {
+        setCurrentApi(selected);
+        window.location.href = "chat.html";
+      });
+      paint();
+    </script>
+  </body>
+</html>

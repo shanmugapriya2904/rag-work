@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Docs Bot - Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <nav>
+      <span class="nav-logo">API_DOCS</span>
+      <span class="nav-badge">EL-37</span>
+      <div class="nav-links">
+        <a class="nav-link" data-page="home" href="home.html">Home</a>
+        <a class="nav-link" data-page="chat" href="chat.html">Chat</a>
+        <a class="nav-link" data-page="upload" href="upload.html">Upload Docs</a>
+        <a class="nav-link" data-page="apis" href="apis.html">API Selection</a>
+        <a class="nav-link" data-page="settings" href="settings.html">Settings</a>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Configure language and response style.</p>
+
+      <section class="settings-group">
+        <div class="settings-group-title">Code Output</div>
+        <div class="setting-row">
+          <div>
+            <div>Programming Language</div>
+          </div>
+          <div class="setting-control">
+            <select id="lang-setting">
+              <option>Python</option>
+              <option>JavaScript</option>
+              <option>TypeScript</option>
+              <option>Java</option>
+              <option>Go</option>
+              <option>Ruby</option>
+              <option>PHP</option>
+              <option>C#</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>Response Format</div>
+          </div>
+          <div class="setting-control">
+            <select id="format-setting">
+              <option>Code + Explanation</option>
+              <option>Code Only</option>
+              <option>Explanation Only</option>
+              <option>Step-by-Step Guide</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <button class="btn-primary" id="save-btn">Save Settings</button>
+    </main>
+
+    <script src="static/app.js"></script>
+    <script>
+      activeNav("settings");
+      const lang = document.getElementById("lang-setting");
+      const fmt = document.getElementById("format-setting");
+      lang.value = getLang();
+      fmt.value = getFormat();
+
+      document.getElementById("save-btn").addEventListener("click", async () => {
+        setLang(lang.value);
+        setFormat(fmt.value);
+        try {
+          await postJson("/api/settings", { language: lang.value, response_format: fmt.value });
+        } catch (_) {
+          // Local persistence still works even if backend is offline.
+        }
+        const btn = document.getElementById("save-btn");
+        btn.textContent = "Saved";
+        setTimeout(() => {
+          btn.textContent = "Save Settings";
+        }, 1200);
+      });
+    </script>
+  </body>
+</html>
